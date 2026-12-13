@@ -13,7 +13,6 @@ const links = [
   { name: "Skills", id: "skills", href: "/#skills", isPage: false },
   { name: "Education", id: "education", href: "/#education", isPage: false },
   { name: "Contact", id: "contact", href: "/#contact", isPage: false },
-  { name: "Resume (PDF)", id: "resume-page", href: "/Resume", isPage: true },
 ];
 
 const MobileNav = () => {

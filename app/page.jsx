@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { motion, useScroll, useSpring } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   FiDownload,
   FiArrowUpRight,
@@ -11,6 +11,8 @@ import {
   FiMapPin,
   FiCopy,
   FiCheck,
+  FiFileText,
+  FiArrowUp,
 } from "react-icons/fi";
 import {
   FaHtml5,
@@ -43,7 +45,6 @@ import { ResumeModal } from "./Component/ResumeViewer";
 import { Button } from "./Component/ul/button";
 import { Input } from "./Component/ul/input";
 import { Textarea } from "./Component/ul/textarea";
-import { FiFileText } from "react-icons/fi";
 
 /* -------------------------------------------------------------------------- */
 /*                                    DATA                                    */
@@ -423,11 +424,16 @@ const ProjectCard = ({ proj, idx }) => {
 /* -------------------------------------------------------------------------- */
 
 export default function Home() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
-
   const [activeSkillCat, setActiveSkillCat] = useState("all");
+  const [activeProjectCat, setActiveProjectCat] = useState("All");
+  const [showTopBtn, setShowTopBtn] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTopBtn(window.scrollY > 450);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [formStatus, setFormStatus] = useState("");
   const [formData, setFormData] = useState({
@@ -443,6 +449,17 @@ export default function Home() {
     activeSkillCat === "all"
       ? skillList
       : skillList.filter((s) => s.category === activeSkillCat);
+
+  const projectFilters = ["All", "Full-Stack", "Frontend", "Backend / API"];
+  const filteredProjects =
+    activeProjectCat === "All"
+      ? projects
+      : projects.filter((p) => {
+          if (activeProjectCat === "Full-Stack") {
+            return p.category.includes("Full-Stack") || p.category.includes("Final Year");
+          }
+          return p.category.includes(activeProjectCat);
+        });
 
   const handleDownload = () => {
     const a = document.createElement("a");
@@ -496,12 +513,6 @@ export default function Home() {
 
   return (
     <main className="min-h-screen relative">
-      {/* Top Scroll Progress Bar */}
-      <motion.div
-        style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 origin-left z-50"
-      />
-
       {/* =========================== 1. HERO / ABOUT =========================== */}
       <section
         id="about"
@@ -649,14 +660,37 @@ export default function Home() {
         id="projects"
         className="scroll-mt-24 py-16 xl:py-24 px-5 xl:px-20 container mx-auto border-t border-white/10"
       >
-        <SectionHeader
-          eyebrow="02 / Selected Work"
-          title="Projects & engineering architecture"
-          subtitle="Each project highlights the problem solved, the underlying architecture, and direct links to source code or live deployments."
-        />
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div className="max-w-xl">
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-400 mb-2">
+              02 / Selected Work
+            </p>
+            <h2 className="h2 text-zinc-100">Projects &amp; engineering architecture</h2>
+            <p className="mt-3 text-sm sm:text-base text-zinc-400 leading-relaxed">
+              Each project highlights the problem solved, the underlying architecture, and direct
+              links to source code or live deployments.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {projectFilters.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveProjectCat(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all border ${
+                  activeProjectCat === cat
+                    ? "bg-emerald-400 text-zinc-950 border-emerald-400 font-semibold shadow-[0_0_16px_rgba(16,185,129,0.3)]"
+                    : "bg-white/5 text-zinc-300 border-white/10 hover:text-white hover:border-white/25"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {projects.map((proj, idx) => (
+          {filteredProjects.map((proj, idx) => (
             <ProjectCard key={proj.title} proj={proj} idx={idx} />
           ))}
         </div>
@@ -959,6 +993,21 @@ export default function Home() {
 
       {/* On-Screen Resume PDF Loader Modal */}
       <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+
+      {/* Back to Top Floating Button */}
+      {showTopBtn && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.85 }}
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Back to top"
+          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-emerald-400 text-zinc-950 shadow-[0_0_24px_rgba(16,185,129,0.4)] hover:bg-emerald-300 transition-colors"
+        >
+          <FiArrowUp className="w-4 h-4" />
+        </motion.button>
+      )}
     </main>
   );
 }
