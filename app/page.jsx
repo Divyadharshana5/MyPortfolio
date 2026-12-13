@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   FiDownload,
   FiArrowUpRight,
@@ -426,6 +426,7 @@ const ProjectCard = ({ proj, idx }) => {
 export default function Home() {
   const [activeSkillCat, setActiveSkillCat] = useState("all");
   const [activeProjectCat, setActiveProjectCat] = useState("All");
+  const [activeExpIdx, setActiveExpIdx] = useState(0);
   const [showTopBtn, setShowTopBtn] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
 
@@ -435,6 +436,7 @@ export default function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(false);
   const [formStatus, setFormStatus] = useState("");
   const [formData, setFormData] = useState({
     firstname: "",
@@ -475,6 +477,12 @@ export default function Home() {
     navigator.clipboard.writeText("divyadharshana3@gmail.com");
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
+  };
+
+  const handleCopyPhone = () => {
+    navigator.clipboard.writeText("+91 8489638949");
+    setCopiedPhone(true);
+    setTimeout(() => setCopiedPhone(false), 2000);
   };
 
   const handleInputChange = (e) => {
@@ -597,61 +605,96 @@ export default function Home() {
         <SectionHeader
           eyebrow="01 / Experience"
           title="Where I've built & contributed"
-          subtitle="Production startup engineering, frontend internships, and technical mentorship—focused on shipping reliable software."
+          subtitle="Production startup engineering, frontend internships, and technical mentorship—select a role to inspect responsibilities and stack."
         />
 
-        <div className="space-y-6">
-          {experiences.map((exp, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: idx * 0.08 }}
-              whileHover={{ y: -3 }}
-              className="card-surface p-6 sm:p-8 hover:border-emerald-500/35 transition-all"
-            >
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-xl font-semibold text-zinc-100">{exp.role}</h3>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                      {exp.type}
-                    </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Interactive Role Selector */}
+          <div className="lg:col-span-4 flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0">
+            {experiences.map((exp, idx) => {
+              const isActive = activeExpIdx === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setActiveExpIdx(idx)}
+                  className={`relative text-left px-4 py-3.5 rounded-xl border transition-all shrink-0 lg:shrink lg:w-full ${
+                    isActive
+                      ? "bg-emerald-500/10 border-emerald-400/40 text-zinc-100 shadow-[0_8px_24px_rgba(16,185,129,0.12)]"
+                      : "bg-white/[0.02] border-white/10 text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-200"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="expActiveBar"
+                      className="hidden lg:block absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-emerald-400"
+                    />
+                  )}
+                  <div className="text-sm font-semibold truncate">{exp.company}</div>
+                  <div className="text-xs font-mono text-emerald-400/90 mt-0.5">{exp.period}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Animated Role Details Panel */}
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeExpIdx}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="card-surface p-6 sm:p-8"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-xl font-semibold text-zinc-100">
+                        {experiences[activeExpIdx].role}
+                      </h3>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                        {experiences[activeExpIdx].type}
+                      </span>
+                    </div>
+                    <p className="text-sm text-zinc-300 mt-1">
+                      {experiences[activeExpIdx].company}{" "}
+                      <span className="text-zinc-600">·</span>{" "}
+                      <span className="text-zinc-400">{experiences[activeExpIdx].location}</span>
+                    </p>
                   </div>
-                  <p className="text-sm text-zinc-300 mt-1">
-                    {exp.company} <span className="text-zinc-600">·</span>{" "}
-                    <span className="text-zinc-400">{exp.location}</span>
-                  </p>
-                </div>
-                <span className="font-mono text-xs text-zinc-300 bg-white/5 border border-white/10 px-3 py-1 rounded-full self-start shrink-0">
-                  {exp.period}
-                </span>
-              </div>
-
-              <p className="text-sm text-zinc-400 mb-4">{exp.summary}</p>
-
-              <ul className="space-y-2 mb-5">
-                {exp.highlights.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-zinc-300">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-                    <span className="leading-relaxed">{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap gap-2">
-                {exp.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-xs font-mono text-zinc-300"
-                  >
-                    {tech}
+                  <span className="font-mono text-xs text-zinc-300 bg-white/5 border border-white/10 px-3 py-1 rounded-full self-start shrink-0">
+                    {experiences[activeExpIdx].period}
                   </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+                </div>
+
+                <p className="text-sm text-zinc-400 mb-5">
+                  {experiences[activeExpIdx].summary}
+                </p>
+
+                <ul className="space-y-2.5 mb-6">
+                  {experiences[activeExpIdx].highlights.map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5 text-sm text-zinc-300">
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                      <span className="leading-relaxed">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+                  {experiences[activeExpIdx].stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-xs font-mono text-zinc-300"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
@@ -896,14 +939,28 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="card-surface p-5 flex items-center gap-3.5">
-              <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-emerald-400 shrink-0">
-                <FiPhone className="w-4 h-4" />
+            <div className="card-surface p-5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3.5">
+                <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-emerald-400 shrink-0">
+                  <FiPhone className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-mono text-zinc-500">Phone</p>
+                  <p className="text-sm text-zinc-200">+91 8489638949</p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs font-mono text-zinc-500">Phone</p>
-                <p className="text-sm text-zinc-200">+91 8489638949</p>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopyPhone}
+                className="p-2 rounded-lg border border-white/10 bg-white/5 text-zinc-300 hover:text-white transition-colors shrink-0"
+                title="Copy phone"
+              >
+                {copiedPhone ? (
+                  <FiCheck className="w-4 h-4 text-emerald-400" />
+                ) : (
+                  <FiCopy className="w-4 h-4" />
+                )}
+              </button>
             </div>
 
             <div className="card-surface p-5 flex items-center gap-3.5">
@@ -913,6 +970,37 @@ export default function Home() {
               <div>
                 <p className="text-xs font-mono text-zinc-500">Location</p>
                 <p className="text-sm text-zinc-200">Chennai, Tamil Nadu, India</p>
+              </div>
+            </div>
+
+            {/* Recruiter Quick Resume Card */}
+            <div className="card-surface p-5 space-y-3 border-emerald-500/20">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono uppercase tracking-wider text-emerald-400">
+                  Recruiter Quick Access
+                </span>
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              </div>
+              <p className="text-xs text-zinc-400 leading-relaxed">
+                Open to Full-Stack &amp; Software Developer roles. Grab my 2026 resume directly:
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-400 text-zinc-950 hover:bg-emerald-300 text-xs font-semibold transition-colors"
+                >
+                  <FiFileText className="w-3.5 h-3.5" />
+                  <span>View Resume</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/15 bg-white/5 text-zinc-200 hover:border-emerald-400/50 text-xs font-medium transition-colors"
+                >
+                  <FiDownload className="w-3.5 h-3.5" />
+                  <span>Download PDF</span>
+                </button>
               </div>
             </div>
           </div>
