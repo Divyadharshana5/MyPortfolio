@@ -10,7 +10,7 @@ const StairTransition = () => {
   return (
     <AnimatePresence mode="wait">
       <div key={pathname}>
-        <Stairs />
+        <Stairs pathname={pathname} />
       </div>
     </AnimatePresence>
   );

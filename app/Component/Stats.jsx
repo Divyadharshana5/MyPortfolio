@@ -1,69 +1,49 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import Countup from "react-countup";
 
 const Stats = () => {
-  const [commits, setCommits] = useState(null);
-  const stats = [
-    {
-      num: 1,
-      text: "Year of experience",
-    },
-    {
-      num: 51,
-      text: "Projects completed",
-    },
-    {
-      num: 10,
-      text: "Technologies mastered",
-    },
-    {
-      num: commits,
-      text: "Code commits",
-    },
-  ];
+  const [commits, setCommits] = useState(320);
 
   useEffect(() => {
     const getCommits = async () => {
-      const res = await fetch("/api/total-commits");
-      const data = await res.json();
-      setCommits(data.totalLastYear);
+      try {
+        const res = await fetch("/api/total-commits");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.totalLastYear === "number" && data.totalLastYear > 0) {
+          setCommits(data.totalLastYear);
+        }
+      } catch {
+        // fallback remains
+      }
     };
-
     getCommits();
   }, []);
 
-  console.log("commits", commits);
+  const stats = [
+    { num: 1, suffix: "+", text: "Years building production web apps" },
+    { num: 10, suffix: "+", text: "Full-stack & frontend projects shipped" },
+    { num: 18, suffix: "+", text: "Languages, frameworks & cloud tools" },
+    { num: commits, suffix: "", text: "GitHub contributions in the last year" },
+  ];
 
   return (
-    <section className="pt-4 pb-12 xl:pt-0 xl:pb-0">
-      <div className="container mx-auto">
-        <div className="flex flex-wrap gap-6 max-w-[83vw] mx-auto xl:max-w-none">
-          {stats.map((item, index) => {
-            return (
-              <div
-                className="flex-1 flex gap-4 items-center justify-center xl:justify-start"
-                key={index}
-              >
-                <Countup
-                  end={item.num}
-                  duration={5}
-                  delay={2}
-                  className="text-4xl xl:text-6xl font-extrabold"
-                />
-                <p
-                  className={` ${
-                    item.text.length < 15 ? "max-w-[100px]" : "max-w-[150px]"
-                  } text-white/80 leading-snug`}
-                >
-                  {item.text}
-                </p>
-              </div>
-            );
-          })}
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-14 pt-10 border-t border-zinc-800/80">
+      {stats.map((item, index) => (
+        <div
+          key={index}
+          className="card-surface p-5 flex flex-col gap-1 hover:border-zinc-700 transition-colors"
+        >
+          <div className="text-3xl xl:text-4xl font-semibold tracking-tight text-zinc-100 font-mono">
+            <Countup end={item.num} duration={2.5} enableScrollSpy scrollSpyOnce />
+            {item.suffix && <span className="text-emerald-400">{item.suffix}</span>}
+          </div>
+          <p className="text-xs sm:text-sm text-zinc-400 leading-snug">{item.text}</p>
         </div>
-      </div>
-    </section>
+      ))}
+    </div>
   );
 };
 

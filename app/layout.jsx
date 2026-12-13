@@ -3,12 +3,11 @@ import "./globals.css";
 import Header from "./Component/Header";
 import PageTransition from "./Component/PageTransition";
 import StairTransition from "./Component/StairTransition";
-import Cursor from "./Component/Cursor";
 import BackgroundAnimation from "./Component/BackgroundAnimation";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-jetbrainsMono",
 });
 
@@ -19,21 +18,21 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "Dharshana Portfolio",
-  description: "",
+  title: "Divyadharshana P — Software Developer",
+  description:
+    "Portfolio of Divyadharshana P, Software Developer specializing in React.js, PHP, Laravel, Java Spring Boot, and MERN stack.",
   icons: {
     icon: "/icon.svg",
   },
 };
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body className={`${inter.variable} ${jetbrainsMono.variable}`}>
         <BackgroundAnimation />
-        <Cursor />
         <Header />
         <StairTransition />
-
         <PageTransition>{children}</PageTransition>
       </body>
     </html>

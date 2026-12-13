@@ -87,21 +87,27 @@ const Contact = () => {
 
   return (
     <motion.section
-      initial={{ opacity: 0 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{
         opacity: 1,
-        transition: { delay: 2.4, duration: 0.4, ease: "easeIn" },
+        y: 0,
+        transition: { delay: 0.15, duration: 0.4, ease: "easeOut" },
       }}
-      className="py-6"
+      className="py-10 xl:py-16"
     >
-      <div className="container mx-auto">
+      <div className="container mx-auto px-5 xl:px-20">
         <div className="flex flex-col xl:flex-row gap-[30px]">
           <div className="xl:w-[54%] order-2 xl:order-none">
             <form
               onSubmit={onSubmit}
-              className="flex flex-col gap-6 p-10 bg-[#27272c] rounded-xl"
+              className="flex flex-col gap-6 p-8 sm:p-10 bg-white/[0.03] border border-white/10 rounded-2xl backdrop-blur-md"
             >
-              <h3 className="text-4xl text-accent">Let's work together</h3>
+              <span className="font-mono text-xs text-accent uppercase tracking-widest">
+                // Contact
+              </span>
+              <h3 className="text-3xl sm:text-4xl font-bold text-white">
+                Let&apos;s <span className="grad-text">work together</span>
+              </h3>
               <p className="text-white/60">
                 I'm always open to discussing new projects, creative ideas, or
                 opportunities to be part of your vision. Whether you have a

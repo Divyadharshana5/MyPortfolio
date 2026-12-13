@@ -3,39 +3,30 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply font-primary bg-primary text-white antialiased leading-loose;
-    background: radial-gradient(circle at 15% 50%, rgba(0, 255, 153, 0.03), transparent 25%),
-      radial-gradient(circle at 85% 30%, rgba(34, 211, 238, 0.03), transparent 25%),
-      radial-gradient(circle at 50% 80%, rgba(124, 124, 248, 0.03), transparent 25%);
-    background-color: #030305;
-    background-size: cover;
-    background-attachment: fixed;
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
   }
+
+  body {
+    @apply font-primary bg-[#0a0b10] text-zinc-100 antialiased leading-relaxed selection:bg-emerald-500/25 selection:text-emerald-300;
+  }
+
   .h1 {
-    @apply text-[48px] xl:text-[80px] leading-[1.1] font-semibold;
+    @apply text-[40px] sm:text-[52px] xl:text-[64px] leading-[1.08] font-semibold tracking-tight;
   }
   .h2 {
-    @apply text-[36px] xl:text-[48px] leading-[1.1] font-semibold;
+    @apply text-[30px] xl:text-[42px] leading-[1.15] font-semibold tracking-tight;
   }
   .h3 {
-    @apply text-[20px] xl:text-[24px] leading-[1.1] font-semibold;
-  }
-  .text-outline {
-    -webkit-text-stroke: 1px #ffffff;
-  }
-  .text-outline-hover {
-    -webkit-text-stroke: 1px #00ff99;
+    @apply text-[18px] xl:text-[22px] leading-[1.25] font-semibold;
   }
 
   .grad-text {
-    @apply bg-gradient-to-r from-accent via-accent-cyan to-accent-violet bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-emerald-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent;
   }
 
-  .cursor-dot {
-    @apply fixed top-0 left-0 w-2 h-2 bg-accent rounded-full pointer-events-none z-[100] transform -translate-x-1/2 -translate-y-1/2 transition-transform duration-75;
-  }
-  .cursor-ring {
-    @apply fixed top-0 left-0 w-8 h-8 border-2 border-accent/50 rounded-full pointer-events-none z-[100] transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-out flex items-center justify-center;
+  .card-surface {
+    @apply bg-[#12141e]/75 border border-white/10 rounded-2xl shadow-[0_12px_35px_rgba(0,0,0,0.35),inset_0_1px_0_0_rgba(255,255,255,0.07)] backdrop-blur-md;
   }
 }

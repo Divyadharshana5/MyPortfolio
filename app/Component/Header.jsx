@@ -1,28 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "./ul/button";
 import Nav from "./Nav";
 import MobileNav from "./MobileNav";
 
 const Header = () => {
   return (
-    <header className="py-3 xl:py-4 text-white border-b border-white/5 bg-[#1c1c22]/70 backdrop-blur-md sticky top-0 z-40 transition-all">
-      <div className="container mx-auto flex justify-between items-center">
-        <Link href="/">
-          <h3 className="text-xl xl:text-3xl font-bold tracking-tight text-white hover:text-accent transition-colors">
-            Divyadharshana<span className="text-accent">.P</span>
-          </h3>
+    <header className="py-3.5 text-zinc-100 border-b border-zinc-800/70 bg-[#09090b]/80 backdrop-blur-xl sticky top-0 z-40">
+      <div className="container mx-auto px-5 xl:px-20 flex justify-between items-center">
+        <Link href="/#about" className="group flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 group-hover:scale-125 transition-transform" />
+          <span className="text-base xl:text-lg font-semibold tracking-tight text-zinc-100 group-hover:text-white transition-colors">
+            Divyadharshana<span className="text-zinc-500 font-normal">.dev</span>
+          </span>
         </Link>
-        <div className="hidden xl:flex items-center gap-8">
+
+        <div className="hidden lg:flex items-center gap-5">
           <Nav />
-          <Link href="/Contact">
-            <Button className="rounded-full px-6 py-2 text-sm font-semibold">
-              Hire me
-            </Button>
+          <Link
+            href="/#contact"
+            className="rounded-full px-4 py-1.5 text-[13px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500 hover:text-zinc-950 transition-all"
+          >
+            Get in touch
           </Link>
         </div>
-        <div className="xl:hidden">
+
+        <div className="lg:hidden">
           <MobileNav />
         </div>
       </div>
